@@ -1,0 +1,123 @@
+<div class="container-fluid py-4 bg-light min-vh-100">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-11">
+      
+      <!-- Header and Search Bar -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <h1 class="h3 text-dark mb-3 mb-md-0">Vehicle Records Management</h1>
+        
+        <!-- Wildcard Search Bar -->
+        <div class="input-group" style="width: 300px;">
+          <input 
+            type="text" 
+            [(ngModel)]="searchQuery" 
+            (keyup.enter)="loadData(1)"
+            placeholder="Search Model (e.g., M* for wildcard)" 
+            class="form-control rounded-start"
+            aria-label="Search"
+          >
+          <button 
+            (click)="loadData(1)" 
+            [disabled]="isLoading()"
+            class="btn btn-primary" 
+            type="button"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+
+      <!-- Vehicle Details Table Container -->
+      <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+          <div class="table-responsive">
+            <table class="table table-hover table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col" class="text-nowrap">ID</th>
+                  <th scope="col" class="text-nowrap">Owner</th>
+                  <th scope="col" class="text-nowrap">Email</th>
+                  <th scope="col" class="text-nowrap">Make/Model</th>
+                  <th scope="col" class="text-nowrap">VIN</th>
+                  <th scope="col" class="text-nowrap">Manf. Date</th>
+                  <th scope="col" class="text-nowrap">Age (Yrs)</th>
+                  <th scope="col" class="text-center text-nowrap">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+                <!-- LOADING STATE -->
+                @if (isLoading()) {
+                  <tr>
+                    <td colspan="8" class="text-center text-info py-4">Loading records...</td>
+                  </tr>
+                } @else if (vehicles().length === 0) {
+                  <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No vehicle records found.</td>
+                  </tr>
+                } @else {
+                  
+                  <!-- DYNAMIC ROWS -->
+                  @for (vehicle of vehicles(); track vehicle.id) {
+                    <tr>
+                      <td class="text-nowrap">{{ vehicle.id }}</td>
+                      <td class="text-nowrap">{{ vehicle.first_name }} {{ vehicle.last_name }}</td>
+                      <td class="text-nowrap">{{ vehicle.email }}</td>
+                      <td class="text-nowrap">{{ vehicle.car_make }} / {{ vehicle.car_model }}</td>
+                      <td class="text-nowrap">{{ vehicle.vin }}</td>
+                      <td class="text-nowrap">{{ vehicle.manufactured_date }}</td>
+                      <td class="text-nowrap">{{ vehicle.age_of_vehicle }}</td>
+                      
+                      <!-- Action Buttons -->
+                      <td class="text-center text-nowrap">
+                        <button (click)="editVehicle(vehicle)" class="btn btn-sm btn-outline-primary me-2">
+                          Edit
+                        </button>
+                        <button (click)="deleteVehicle(vehicle)" class="btn btn-sm btn-outline-danger">
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                }
+
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Pagination Controls -->
+          <div class="d-flex justify-content-between align-items-center mt-4">
+            <small class="text-muted">
+              Page {{ pageInfo().currentPage }} of {{ pageInfo().totalPages }} ({{ pageInfo().totalItems }} Total Items)
+            </small>
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="pageInfo().currentPage <= 1 || isLoading()">
+                  <a class="page-link" href="javascript:void(0)" (click)="goToPage(pageInfo().currentPage - 1)" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                  </a>
+                </li>
+                <!-- Display Current Page Indicator -->
+                <li class="page-item active"><a class="page-link" href="javascript:void(0)">{{ pageInfo().currentPage }}</a></li>
+                
+                <li class="page-item" [class.disabled]="pageInfo().currentPage >= pageInfo().totalPages || isLoading()">
+                  <a class="page-link" href="javascript:void(0)" (click)="goToPage(pageInfo().currentPage + 1)" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (isEditModalOpen()) {
+  <app-edit-vehicle
+    [originalData]="selectedVehicle()!"
+    (closeModal)="closeEditModal()"
+    (recordUpdated)="handleRecordUpdated()">
+  </app-edit-vehicle>
+}
